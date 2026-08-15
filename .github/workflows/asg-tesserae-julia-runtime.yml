@@ -1,4 +1,4 @@
-name: asg-tesserae-public-depot
+name: asg-tesserae-locked-public-depot
 
 on:
   push:
@@ -14,45 +14,81 @@ jobs:
       - uses: julia-actions/setup-julia@v2
         with:
           version: '1.10.5'
-      - name: Install locked public packages
+      - name: Install exact public package graph
         env:
           JULIA_PKG_PRECOMPILE_AUTO: '0'
         run: |
           julia -e '
             using Pkg
-            env = mktempdir()
-            Pkg.activate(env)
+            Pkg.activate(mktempdir())
             specs = [
               PackageSpec(name="Adapt", version=v"4.4.0"),
+              PackageSpec(name="ArnoldiMethod", version=v"0.4.0"),
               PackageSpec(name="Atomix", version=v"1.1.2"),
+              PackageSpec(name="CodecZlib", version=v"0.7.8"),
+              PackageSpec(name="CommonMark", version=v"1.0.3"),
+              PackageSpec(name="CommonSubexpressions", version=v"0.3.1"),
+              PackageSpec(name="ConstructionBase", version=v"1.6.0"),
+              PackageSpec(name="DataAPI", version=v"1.16.0"),
+              PackageSpec(name="DataStructures", version=v"0.19.6"),
+              PackageSpec(name="DataValueInterfaces", version=v"1.0.0"),
+              PackageSpec(name="DiffResults", version=v"1.1.0"),
+              PackageSpec(name="DiffRules", version=v"1.16.0"),
+              PackageSpec(name="DocStringExtensions", version=v"0.9.5"),
+              PackageSpec(name="FillArrays", version=v"1.17.0"),
+              PackageSpec(name="ForwardDiff", version=v"1.4.5"),
               PackageSpec(name="GPUArraysCore", version=v"0.2.0"),
+              PackageSpec(name="Glob", version=v"1.5.0"),
               PackageSpec(name="Graphs", version=v"1.13.1"),
+              PackageSpec(name="Inflate", version=v"0.1.5"),
+              PackageSpec(name="IrrationalConstants", version=v"0.2.6"),
+              PackageSpec(name="IteratorInterfaceExtensions", version=v"1.0.0"),
+              PackageSpec(name="JLLWrappers", version=v"1.8.0"),
               PackageSpec(name="JuliaFormatter", version=v"2.5.5"),
+              PackageSpec(name="JuliaSyntax", version=v"1.0.2"),
               PackageSpec(name="KernelAbstractions", version=v"0.9.39"),
+              PackageSpec(name="Libiconv_jll", version=v"1.18.0+0"),
+              PackageSpec(name="LightXML", version=v"0.9.3"),
+              PackageSpec(name="LogExpFunctions", version=v"1.0.1"),
               PackageSpec(name="MacroTools", version=v"0.5.16"),
+              PackageSpec(name="NaNMath", version=v"1.1.4"),
+              PackageSpec(name="OpenSpecFun_jll", version=v"0.5.6+0"),
+              PackageSpec(name="OrderedCollections", version=v"2.0.1"),
               PackageSpec(name="PoissonDiskSampling", version=v"1.0.0"),
+              PackageSpec(name="PrecompileTools", version=v"1.2.1"),
               PackageSpec(name="Preferences", version=v"1.5.2"),
               PackageSpec(name="Reexport", version=v"1.2.2"),
+              PackageSpec(name="Requires", version=v"1.3.1"),
+              PackageSpec(name="SimpleTraits", version=v"0.9.6"),
+              PackageSpec(name="SpecialFunctions", version=v"2.8.3"),
               PackageSpec(name="StaticArrays", version=v"1.9.18"),
+              PackageSpec(name="StaticArraysCore", version=v"1.4.4"),
               PackageSpec(name="StructArrays", version=v"0.7.2"),
+              PackageSpec(name="TableTraits", version=v"1.0.1"),
+              PackageSpec(name="Tables", version=v"1.13.0"),
               PackageSpec(name="TaskLocalValues", version=v"0.1.3"),
+              PackageSpec(name="TensorCore", version=v"0.1.1"),
               PackageSpec(name="Tensorial", version=v"0.20.5"),
               PackageSpec(name="Tesserae", version=v"0.7.5"),
-              PackageSpec(name="WriteVTK", version=v"1.21.2")
+              PackageSpec(name="TranscodingStreams", version=v"0.11.3"),
+              PackageSpec(name="UnsafeAtomics", version=v"0.3.1"),
+              PackageSpec(name="VTKBase", version=v"1.0.1"),
+              PackageSpec(name="WriteVTK", version=v"1.21.2"),
+              PackageSpec(name="XML2_jll", version=v"2.15.3+0")
             ]
-            Pkg.add(specs)
-            println("PASS: locked public dependencies installed")
+            Pkg.add(specs; preserve=Pkg.PRESERVE_ALL)
+            println("PASS: exact public dependency graph installed")
           '
       - name: Package Julia depot
         shell: bash
         run: |
-          tar -C "$HOME" -czf julia-depot-public-deps.tar.gz .julia
-          sha256sum julia-depot-public-deps.tar.gz > julia-depot-public-deps.tar.gz.sha256
+          tar -C "$HOME" -czf julia-depot-locked-public-deps.tar.gz .julia
+          sha256sum julia-depot-locked-public-deps.tar.gz > julia-depot-locked-public-deps.tar.gz.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: julia-depot-public-deps
+          name: julia-depot-locked-public-deps
           path: |
-            julia-depot-public-deps.tar.gz
-            julia-depot-public-deps.tar.gz.sha256
+            julia-depot-locked-public-deps.tar.gz
+            julia-depot-locked-public-deps.tar.gz.sha256
           if-no-files-found: error
           retention-days: 1
