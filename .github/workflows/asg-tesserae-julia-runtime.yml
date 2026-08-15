@@ -1,4 +1,4 @@
-name: asg-tesserae-julia-runtime
+name: asg-tesserae-public-depot
 
 on:
   push:
@@ -6,28 +6,53 @@ on:
       - asg-tesserae-julia-runtime-20260816
 
 jobs:
-  package-julia:
+  package-depot:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: julia-actions/setup-julia@v2
         with:
           version: '1.10.5'
-      - name: Verify runtime
-        run: julia --version
-      - name: Package portable Julia tree
+      - name: Install locked public packages
+        env:
+          JULIA_PKG_PRECOMPILE_AUTO: '0'
+        run: |
+          julia -e '
+            using Pkg
+            env = mktempdir()
+            Pkg.activate(env)
+            specs = [
+              PackageSpec(name="Adapt", version=v"4.4.0"),
+              PackageSpec(name="Atomix", version=v"1.1.2"),
+              PackageSpec(name="GPUArraysCore", version=v"0.2.0"),
+              PackageSpec(name="Graphs", version=v"1.13.1"),
+              PackageSpec(name="JuliaFormatter", version=v"2.5.5"),
+              PackageSpec(name="KernelAbstractions", version=v"0.9.39"),
+              PackageSpec(name="MacroTools", version=v"0.5.16"),
+              PackageSpec(name="PoissonDiskSampling", version=v"1.0.0"),
+              PackageSpec(name="Preferences", version=v"1.5.2"),
+              PackageSpec(name="Reexport", version=v"1.2.2"),
+              PackageSpec(name="StaticArrays", version=v"1.9.18"),
+              PackageSpec(name="StructArrays", version=v"0.7.2"),
+              PackageSpec(name="TaskLocalValues", version=v"0.1.3"),
+              PackageSpec(name="Tensorial", version=v"0.20.5"),
+              PackageSpec(name="Tesserae", version=v"0.7.5"),
+              PackageSpec(name="WriteVTK", version=v"1.21.2")
+            ]
+            Pkg.add(specs)
+            println("PASS: locked public dependencies installed")
+          '
+      - name: Package Julia depot
         shell: bash
         run: |
-          JULIA_ROOT="$(julia -e 'print(dirname(Sys.BINDIR))')"
-          echo "Julia root: ${JULIA_ROOT}"
-          tar -C "${JULIA_ROOT}" -czf julia-1.10.5-linux-x86_64.tar.gz .
-          sha256sum julia-1.10.5-linux-x86_64.tar.gz > julia-1.10.5-linux-x86_64.tar.gz.sha256
+          tar -C "$HOME" -czf julia-depot-public-deps.tar.gz .julia
+          sha256sum julia-depot-public-deps.tar.gz > julia-depot-public-deps.tar.gz.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: julia-1.10.5-linux-x86_64
+          name: julia-depot-public-deps
           path: |
-            julia-1.10.5-linux-x86_64.tar.gz
-            julia-1.10.5-linux-x86_64.tar.gz.sha256
+            julia-depot-public-deps.tar.gz
+            julia-depot-public-deps.tar.gz.sha256
           if-no-files-found: error
           retention-days: 1
