@@ -1,0 +1,33 @@
+name: asg-tesserae-julia-runtime
+
+on:
+  push:
+    branches:
+      - asg-tesserae-julia-runtime-20260816
+
+jobs:
+  package-julia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.10.5'
+      - name: Verify runtime
+        run: julia --version
+      - name: Package portable Julia tree
+        shell: bash
+        run: |
+          JULIA_ROOT="$(julia -e 'print(dirname(Sys.BINDIR))')"
+          echo "Julia root: ${JULIA_ROOT}"
+          tar -C "${JULIA_ROOT}" -czf julia-1.10.5-linux-x86_64.tar.gz .
+          sha256sum julia-1.10.5-linux-x86_64.tar.gz > julia-1.10.5-linux-x86_64.tar.gz.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: julia-1.10.5-linux-x86_64
+          path: |
+            julia-1.10.5-linux-x86_64.tar.gz
+            julia-1.10.5-linux-x86_64.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 1
